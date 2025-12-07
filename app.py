@@ -9,6 +9,9 @@ FREE DEPLOYMENT: No cost, scales automatically, includes HTTPS
 
 from flask import Flask, render_template, jsonify, request
 from flask_cors import CORS
+from flask import Flask, send_from_directory
+
+
 import sys
 
 # Set default recursion limit higher for large integer operations
@@ -16,7 +19,7 @@ sys.setrecursionlimit(2000)
 
 app = Flask(__name__)
 CORS(app) # Enable Cross-Origin Resource Sharing for API calls
-
+app = Flask(__name__, static_folder='static')
 
 class FibonacciEngine:
     """
@@ -202,6 +205,10 @@ def generate_api():
             'error': f'Internal server error: {str(e)}'
         }), 500
 
+
+@app.route('/favicon.ico')
+def favicon():
+    return send_from_directory(app.static_folder, 'favicon.ico', mimetype='image/vnd.microsoft.icon')
 
 @app.route('/api/health', methods=['GET'])
 def health():
