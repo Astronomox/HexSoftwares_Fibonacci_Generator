@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Beautiful Fibonacci sequence generator powered by Python Flask">
+    <meta name="author" content="Abdullahi Oriola">
+    <title>Fibonacci Generator - Python Edition</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Animations */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInScale 0.5s ease-out forwards;
+        }
+
+        .animate-fade-in-delayed {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .animate-pulse-custom {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(34, 211, 238, 0.5);
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(34, 211, 238, 0.7);
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(to right, #22d3ee, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Card hover */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Number card animation */
+        .number-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .number-card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+
+<body
+    class="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-cyan-900 flex items-center justify-center p-4 font-sans">
+    <div class="w-full max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8 animate-fade-in-delayed">
+            <div class="flex items-center justify-center gap-3 mb-3">
+                <span class="text-4xl">✨</span>
+                <h1 class="text-5xl font-bold gradient-text tracking-tight">Fibonacci Generator</h1>
+                <span class="text-4xl">Φ</span>
+            </div>
+            <p class="text-cyan-200 text-lg mb-2">Experience the golden ratio in action</p>
+            <div class="mt-2 flex items-center justify-center gap-2 text-cyan-300 text-sm">
+                <span>⚡</span>
+                <span>Powered by Flask & Vercel</span>
+                <span class="text-cyan-400">•</span>
+                <span>🐍</span>
+                <span>Python Engine</span>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20 card-hover">
+
+            <!-- Input Section -->
+            <div class="mb-8">
+                <label for="termsInput" class="block text-white text-sm font-medium mb-3 flex items-center gap-2">
+                    <span>#️⃣</span>
+                    Number of Terms (1-50)
+                </label>
+                <div class="flex gap-3">
+                    <input type="number" id="termsInput" placeholder="Enter a number (max 50)"
+                        class="flex-1 px-6 py-4 bg-white/20 border border-white/30 rounded-2xl text-white placeholder-cyan-200 text-lg focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition-all"
+                        min="1" max="50" />
+                    <button id="generateBtn"
+                        class="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-2xl font-semibold hover:from-cyan-600 hover:to-blue-600 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg flex items-center gap-2">
+                        <span id="btnIcon">▶️</span>
+                        <span id="btnText">Generate</span>
+                    </button>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage"
+                    class="mt-3 text-red-300 text-sm items-center gap-2 hidden bg-red-500/10 p-3 rounded-xl">
+                    <span>⚠️</span>
+                    <span id="errorText"></span>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden text-center py-12">
+                <div class="animate-pulse-custom">
+                    <div class="text-6xl mb-4 animate-spin">⏳</div>
+                    <p class="text-cyan-200 text-xl font-medium mb-2">Generating Sequence...</p>
+                    <p class="text-cyan-300 text-sm">Calculating golden ratios with Python 🐍</p>
+                    <div class="mt-4 flex justify-center space-x-1">
+                        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-pulse-custom" style="animation-delay: 0s">
+                        </div>
+                        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-pulse-custom"
+                            style="animation-delay: 0.2s"></div>
+                        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-pulse-custom"
+                            style="animation-delay: 0.4s"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
+                    <h2 class="text-white text-xl font-semibold flex items-center gap-2">
+                        <span>💾</span>
+                        Sequence (<span id="termCount" class="text-cyan-400">0</span> terms)
+                    </h2>
+                    <div class="flex gap-2">
+                        <button id="copyBtn"
+                            class="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl transition-all flex items-center gap-2 card-hover">
+                            <span id="copyIcon">📋</span>
+                            <span id="copyText">Copy</span>
+                        </button>
+                        <button id="resetBtn"
+                            class="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl transition-all flex items-center gap-2 card-hover">
+                            <span>🔄</span>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sequence Grid -->
+                <div class="bg-black/20 rounded-2xl p-6 max-h-96 overflow-y-auto custom-scrollbar mb-6">
+                    <div id="sequenceGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    </div>
+                </div>
+
+                <!-- Main Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div
+                        class="bg-gradient-to-br from-cyan-500/10 to-blue-500/10 rounded-xl p-4 text-center card-hover">
+                        <div class="text-cyan-200 text-sm mb-1 flex items-center justify-center gap-2">
+                            <span>🔼</span>
+                            First Term
+                        </div>
+                        <div id="firstTerm" class="text-white text-2xl font-bold">0</div>
+                    </div>
+                    <div
+                        class="bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-xl p-4 text-center card-hover">
+                        <div class="text-cyan-200 text-sm mb-1 flex items-center justify-center gap-2">
+                            <span>🔽</span>
+                            Last Term
+                        </div>
+                        <div id="lastTerm" class="text-white text-2xl font-bold">0</div>
+                    </div>
+                    <div
+                        class="bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-xl p-4 text-center card-hover">
+                        <div class="text-cyan-200 text-sm mb-1 flex items-center justify-center gap-2">
+                            <span>⭐</span>
+                            Golden Ratio
+                        </div>
+                        <div id="goldenRatio" class="text-white text-2xl font-bold">—</div>
+                    </div>
+                </div>
+
+                <!-- Additional Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-xl p-4 text-center card-hover">
+                        <div class="text-cyan-200 text-sm mb-1 flex items-center justify-center gap-2">
+                            <span>➕</span>
+                            Sum Total
+                        </div>
+                        <div id="sumTotal" class="text-white text-xl font-bold">0</div>
+                    </div>
+                    <div
+                        class="bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl p-4 text-center card-hover">
+                        <div class="text-cyan-200 text-sm mb-1 flex items-center justify-center gap-2">
+                            <span>📈</span>
+                            Max Value
+                        </div>
+                        <div id="maxValue" class="text-white text-xl font-bold">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-12">
+                <div class="text-cyan-200 text-3xl mb-4">Start Calculating something</div>
+                <p class="text-cyan-200 text-lg font-semibold mb-2">Python-Powered Fibonacci Generator</p>
+                <p class="text-cyan-300 text-sm mb-4">Enter a number (1-50) to start generating sequences</p>
+                <div class="flex justify-center gap-2">
+                    <span class="px-3 py-1 bg-cyan-500/20 text-cyan-300 rounded-full text-xs">⚡ Fast API</span>
+                    <span class="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-xs">🔒 Secure</span>
+                    <span class="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-xs">✅ Accurate</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-6">
+            <p class="text-white/60 text-sm flex items-center justify-center gap-2">
+                © 2024 Abdullahi Oriola
+            </p>
+            <p class="text-white/40 text-xs mt-1 flex items-center justify-center gap-2">
+                Flask API on Vercel Serverless Functions
+            </p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Wait for DOM to load
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🚀 App loaded successfully!');
+
+            // Get all elements
+            const termsInput = document.getElementById('termsInput');
+            const generateBtn = document.getElementById('generateBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            const loadingState = document.getElementById('loadingState');
+            const resultsSection = document.getElementById('resultsSection');
+            const emptyState = document.getElementById('emptyState');
+            const sequenceGrid = document.getElementById('sequenceGrid');
+            const termCount = document.getElementById('termCount');
+            const copyBtn = document.getElementById('copyBtn');
+            const copyText = document.getElementById('copyText');
+            const copyIcon = document.getElementById('copyIcon');
+            const resetBtn = document.getElementById('resetBtn');
+            const firstTerm = document.getElementById('firstTerm');
+            const lastTerm = document.getElementById('lastTerm');
+            const goldenRatio = document.getElementById('goldenRatio');
+            const sumTotal = document.getElementById('sumTotal');
+            const maxValue = document.getElementById('maxValue');
+
+            let currentSequence = [];
+
+            // Show error
+            function showError(message) {
+                console.log('❌ Error:', message);
+                errorText.textContent = message;
+                errorMessage.classList.remove('hidden');
+                errorMessage.classList.add('flex');
+            }
+
+            // Hide error
+            function hideError() {
+                errorMessage.classList.add('hidden');
+                errorMessage.classList.remove('flex');
+            }
+
+            // Update button state
+            function updateButtonState(isLoading) {
+                generateBtn.disabled = isLoading;
+                btnText.textContent = isLoading ? 'Loading...' : 'Generate';
+                btnIcon.textContent = isLoading ? '⏳' : '▶️';
+            }
+
+            // Generate Fibonacci
+            async function generateFibonacci() {
+                console.log('🎯 Generate button clicked!');
+                console.log('Error', Error)
+                hideError();
+
+                const terms = termsInput.value;
+                const termsInt = parseInt(terms);
+
+                console.log('📊 Input value:', terms);
+
+                // Validation
+                if (!terms || isNaN(termsInt) || termsInt <= 0) {
+                    showError('Please enter a positive number');
+                    return;
+                }
+
+                if (termsInt > 50) {
+                    showError('Maximum 50 terms allowed');
+                    return;
+                }
+
+                // Show loading
+                emptyState.classList.add('hidden');
+                resultsSection.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                updateButtonState(true);
+
+                console.log('📡 Calling API...');
+
+                try {
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ terms: termsInt })
+                    });
+
+                    console.log('📥 Response status:', response.status);
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || `Server error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    console.log('✅ Data received:', data);
+
+                    if (data.success) {
+                        displaySequence(data.sequence, data.stats);
+                    } else {
+                        showError(data.error || 'Failed to generate sequence');
+                        resetToEmptyState();
+                    }
+                } catch (error) {
+                    console.error('💥 API Error:', error);
+                    showError(`Error: ${error.message}`);
+                    resetToEmptyState();
+                } finally {
+                    updateButtonState(false);
+                }
+            }
+
+            // Display sequence
+            function displaySequence(sequence, stats) {
+                console.log('🎨 Displaying sequence:', sequence);
+                currentSequence = sequence;
+
+                loadingState.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+
+                termCount.textContent = sequence.length;
+                sequenceGrid.innerHTML = '';
+
+                // Create cards
+                sequence.forEach((num, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'number-card bg-gradient-to-br from-cyan-400/30 to-blue-400/30 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20 card-hover';
+
+                    item.innerHTML = `
+                        <div class="text-cyan-200 text-xs font-medium mb-1">F(${index})</div>
+                        <div class="text-white text-lg font-bold break-all">${num.toLocaleString()}</div>
+                    `;
+
+                    sequenceGrid.appendChild(item);
+
+                    setTimeout(() => {
+                        item.classList.add('visible');
+                    }, index * 50);
+                });
+
+                // Update stats
+                firstTerm.textContent = stats.first_term.toLocaleString();
+                lastTerm.textContent = stats.last_term.toLocaleString();
+
+                if (stats.golden_ratio && stats.golden_ratio !== 0) {
+                    goldenRatio.textContent = stats.golden_ratio.toFixed(6);
+                    goldenRatio.classList.add('gradient-text');
+                } else {
+                    goldenRatio.textContent = '—';
+                    goldenRatio.classList.remove('gradient-text');
+                }
+
+                sumTotal.textContent = stats.sum.toLocaleString();
+                maxValue.textContent = stats.max_value.toLocaleString();
+
+                console.log('✅ Display complete!');
+            }
+
+            // IMPROVED Copy Function with Fallback Methods
+            async function handleCopy() {
+                if (currentSequence.length === 0) {
+                    console.log('⚠️ No sequence to copy');
+                    return;
+                }
+
+                const textToCopy = currentSequence.join(', ');
+                console.log('📋 Attempting to copy:', textToCopy);
+
+                // Method 1: Modern Clipboard API (works on HTTPS and localhost)
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    try {
+                        await navigator.clipboard.writeText(textToCopy);
+                        console.log('✅ Copied using Clipboard API');
+                        showCopySuccess();
+                        return;
+                    } catch (err) {
+                        console.warn('⚠️ Clipboard API failed:', err);
+                        // Fall through to Method 2
+                    }
+                }
+
+                // Method 2: Fallback using textarea (works everywhere)
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = textToCopy;
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    textarea.style.left = '-9999px';
+                    document.body.appendChild(textarea);
+
+                    textarea.select();
+                    textarea.setSelectionRange(0, 99999); // For mobile
+
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+
+                    if (successful) {
+                        console.log('✅ Copied using execCommand fallback');
+                        showCopySuccess();
+                    } else {
+                        throw new Error('execCommand failed');
+                    }
+                } catch (err) {
+                    console.error('❌ All copy methods failed:', err);
+                    showCopyFailed(textToCopy);
+                }
+            }
+
+            // Show success message
+            function showCopySuccess() {
+                copyText.textContent = 'Copied!';
+                copyIcon.textContent = '✅';
+                copyBtn.classList.add('bg-green-500/30');
+
+                setTimeout(() => {
+                    copyText.textContent = 'Copy';
+                    copyIcon.textContent = '📋';
+                    copyBtn.classList.remove('bg-green-500/30');
+                }, 2000);
+            }
+
+            // Show manual copy option if all methods fail
+            function showCopyFailed(text) {
+                // Create a modal with the text to manually copy
+                const modal = document.createElement('div');
+                modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50';
+                modal.innerHTML = `
+        <div class="bg-slate-800 p-6 rounded-2xl max-w-lg mx-4">
+            <h3 class="text-white text-xl font-bold mb-3">📋 Copy This Text</h3>
+            <textarea 
+                readonly 
+                class="w-full p-3 bg-slate-700 text-white rounded-lg mb-4 h-32"
+                onclick="this.select()"
+            >${text}</textarea>
+            <div class="flex gap-2">
+                <button 
+                    onclick="this.closest('.fixed').remove()" 
+                    class="flex-1 px-4 py-2 bg-cyan-500 text-white rounded-lg hover:bg-cyan-600"
+                >
+                    Close
+                </button>
+                <button 
+                    onclick="this.previousElementSibling.previousElementSibling.select(); document.execCommand('copy'); this.textContent = 'Copied!'"
+                    class="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                >
+                    Try Copy Again
+                </button>
+            </div>
+        </div>
+    `;
+                document.body.appendChild(modal);
+
+                // Click outside to close
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.remove();
+                    }
+                });
+            }
+
+            // Reset to empty state
+            function resetToEmptyState() {
+                loadingState.classList.add('hidden');
+                resultsSection.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            }
+
+            // Reset everything
+            function handleReset() {
+                console.log('🔄 Reset clicked');
+                termsInput.value = '';
+                currentSequence = [];
+                hideError();
+                resetToEmptyState();
+            }
+
+            // Event listeners
+            generateBtn.addEventListener('click', generateFibonacci);
+            copyBtn.addEventListener('click', handleCopy);
+            resetBtn.addEventListener('click', handleReset);
+
+            termsInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    generateFibonacci();
+                }
+            });
+
+            termsInput.addEventListener('input', hideError);
+
+            console.log('✅ All event listeners attached!');
+        });
+    </script>
+</body>
+
+</html>
